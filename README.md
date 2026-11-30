@@ -172,7 +172,7 @@ Map your API models into these types - the package stays UI-only.
 | **rounds** | `List<BracketRound>` | required | Bracket rounds from earliest round to final |
 | **variant** *(optional)* | `BracketVariant` | `BracketVariant.linear` | `linear` for the classic left-to-right bracket, `mirrored` for a two-sided bracket with the final in the center |
 | **matchBuilder** *(optional)* | `Widget Function(BuildContext, BracketMatch)?` | `null` | Custom match card builder. Defaults to `DefaultBracketMatchCard` |
-| **onMatchTap** *(optional)* | `void Function(BracketMatch)?` | `null` | Fired when the default card is tapped. Ignored if `matchBuilder` is set |
+| **onMatchTap** *(optional)* | `void Function(BracketMatch)?` | `null` | Fired when a match card is tapped, with the default card or a custom `matchBuilder`. Tap handlers inside a custom card take priority |
 | **cardHeight** *(optional)* | `double` | `100` | Height of each match card slot |
 | **cardWidth** *(optional)* | `double` | `220` | Width of each match card / round column |
 | **itemsMarginVertical** *(optional)* | `double` | `24` | Base vertical margin between first-round cards |

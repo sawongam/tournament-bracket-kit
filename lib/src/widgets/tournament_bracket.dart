@@ -77,8 +77,11 @@ class TournamentBracket extends StatefulWidget {
   /// Custom match card. Defaults to [DefaultBracketMatchCard].
   final BracketMatchBuilder? matchBuilder;
 
-  /// Fired when the default card is tapped. Ignored if [matchBuilder] is set
-  /// (handle taps inside your builder instead).
+  /// Fired when a match card is tapped.
+  ///
+  /// Works with both the default card and a custom [matchBuilder]. If your
+  /// custom card handles taps itself (e.g. with its own `InkWell`), that inner
+  /// handler wins and [onMatchTap] is not called for that tap.
   final BracketMatchTapCallback? onMatchTap;
 
   /// Height of each match card slot.
@@ -249,13 +252,24 @@ class _TournamentBracketState extends State<TournamentBracket>
   }
 
   BracketMatchBuilder get _resolvedMatchBuilder {
-    return widget.matchBuilder ??
-        (context, match) => DefaultBracketMatchCard(
-              match: match,
-              onTap: widget.onMatchTap == null
-                  ? null
-                  : () => widget.onMatchTap!(match),
-            );
+    final builder = widget.matchBuilder;
+    final onMatchTap = widget.onMatchTap;
+
+    if (builder == null) {
+      return (context, match) => DefaultBracketMatchCard(
+            match: match,
+            onTap: onMatchTap == null ? null : () => onMatchTap(match),
+          );
+    }
+    if (onMatchTap == null) return builder;
+
+    // Wrap custom cards so onMatchTap works with them too. Tap handlers inside
+    // the card are deeper in the tree, so they still win the gesture arena.
+    return (context, match) => GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => onMatchTap(match),
+          child: builder(context, match),
+        );
   }
 
   @override
