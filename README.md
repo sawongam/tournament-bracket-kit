@@ -17,7 +17,8 @@ A customizable Flutter widget for **single-elimination tournament brackets** wit
 - **Two layout variants:** Classic left-to-right, or a mirrored bracket with the final in the center
 - **Pan & zoom:** Smooth navigation via `InteractiveViewer` with optional pinch-to-zoom
 - **Round tabs:** Tap a round to instantly pan the viewport to that column
-- **Custom match card builder:** Provide your own widget for full control over match card UI
+- **Custom match card builder:** Provide your own widget for full control over match card UI, with `onMatchTap` still working
+- **Zoom control:** Pass a `TransformationController` to read or drive the zoom level
 - **Default Material match card:** Works out of the box with no extra setup
 - **Flexible sizing:** Control card dimensions, connector width, line color, and spacing
 - **Dummy data helpers:** Built-in helpers to get up and running quickly for demos and tests
@@ -115,7 +116,8 @@ TournamentBracket(
 
 ### Custom match card
 
-Replace the default card with your own widget:
+Replace the default card with your own widget. `onMatchTap` works with custom
+cards too:
 
 ```dart
 TournamentBracket(
@@ -123,8 +125,36 @@ TournamentBracket(
   matchBuilder: (context, match) {
     return MyFancyCard(match: match);
   },
+  onMatchTap: (match) => debugPrint('Tapped ${match.id}'),
 )
 ```
+
+If your card handles taps itself (for example with its own `InkWell`), that
+handler wins and `onMatchTap` is not called for that tap.
+
+### Controlling zoom
+
+Pass a `TransformationController` to read the zoom level or change it from code:
+
+```dart
+final controller = TransformationController();
+
+controller.addListener(() {
+  final zoom = controller.value.entry(0, 0);
+  debugPrint('Zoom: ${zoom.toStringAsFixed(2)}x');
+});
+
+TournamentBracket(
+  rounds: myRounds,
+  variant: BracketVariant.mirrored,
+  transformationController: controller,
+)
+```
+
+In the mirrored variant the bracket resets the controller to its fitted
+overview whenever the viewport or bracket size changes. In the linear variant
+the controller only applies when `enableScale` is true. Remember to `dispose()`
+the controller when you're done with it.
 
 
 ## Data model
