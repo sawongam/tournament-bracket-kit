@@ -122,7 +122,16 @@ class TournamentBracket extends StatefulWidget {
   /// Maximum zoom when [enableScale] is true.
   final double maxScale;
 
-  /// Unused – kept for API compatibility. Use [enablePan] to control scrolling.
+  /// Optional controller for the zoom/pan transform.
+  ///
+  /// Use it to read the current zoom level or to zoom programmatically. It
+  /// drives the [InteractiveViewer] that wraps the bracket, so for
+  /// [BracketVariant.linear] it only applies when [enableScale] is true
+  /// (horizontal scrolling there is round-by-round, not a transform).
+  ///
+  /// For [BracketVariant.mirrored] the bracket resets the controller to its
+  /// fitted overview whenever the viewport or bracket size changes. When
+  /// null, an internal controller is used.
   final TransformationController? transformationController;
 
   @override
@@ -271,6 +280,7 @@ class _TournamentBracketState extends State<TournamentBracket>
         enableScale: _scaleEnabled,
         minScale: widget.minScale,
         maxScale: widget.maxScale,
+        transformationController: widget.transformationController,
       );
     }
 
@@ -345,6 +355,7 @@ class _TournamentBracketState extends State<TournamentBracket>
     // Wrap in scale support when requested.
     final scrollable = _scaleEnabled
         ? InteractiveViewer(
+            transformationController: widget.transformationController,
             constrained: false,
             scaleEnabled: true,
             panEnabled: false,

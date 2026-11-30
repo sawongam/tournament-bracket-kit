@@ -184,7 +184,7 @@ Map your API models into these types - the package stays UI-only.
 | **enableScale** *(optional)* | `bool?` | `false` linear / `true` mirrored | Whether pinch-to-zoom is enabled |
 | **minScale** *(optional)* | `double` | `0.4` | Minimum zoom level when `enableScale` is true |
 | **maxScale** *(optional)* | `double` | `2.5` | Maximum zoom level when `enableScale` is true |
-| **transformationController** *(optional)* | `TransformationController?` | `null` | Unused, kept for API compatibility. Use `enablePan` to control scrolling |
+| **transformationController** *(optional)* | `TransformationController?` | `null` | Controls the zoom/pan transform, e.g. to read or set the zoom level. Applies to `mirrored`, and to `linear` when `enableScale` is true. The mirrored variant resets it to the fitted overview when the viewport or bracket size changes |
 
 
 ## BracketMatch model

@@ -34,6 +34,7 @@ class MirroredBracketBody extends StatefulWidget {
     required this.enableScale,
     required this.minScale,
     required this.maxScale,
+    this.transformationController,
     this.padding = const EdgeInsets.all(16),
   });
 
@@ -73,6 +74,11 @@ class MirroredBracketBody extends StatefulWidget {
   /// Maximum zoom.
   final double maxScale;
 
+  /// External controller for the zoom/pan transform. It is reset to the
+  /// fitted overview whenever the viewport or bracket size changes. When
+  /// null, an internal controller is used.
+  final TransformationController? transformationController;
+
   /// Space reserved around the fitted bracket.
   final EdgeInsets padding;
 
@@ -81,15 +87,30 @@ class MirroredBracketBody extends StatefulWidget {
 }
 
 class _MirroredBracketBodyState extends State<MirroredBracketBody> {
-  final _transformationController = TransformationController();
+  /// Created only when the caller doesn't supply a controller.
+  TransformationController? _internalController;
+
+  TransformationController get _transformationController =>
+      widget.transformationController ??
+      (_internalController ??= TransformationController());
 
   /// Viewport and content sizes the current transform was fitted for.
   Size? _fittedViewport;
   Size? _fittedContent;
 
   @override
+  void didUpdateWidget(covariant MirroredBracketBody oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.transformationController != widget.transformationController) {
+      // The new controller hasn't been fitted yet; force a refit on build.
+      _fittedViewport = null;
+      _fittedContent = null;
+    }
+  }
+
+  @override
   void dispose() {
-    _transformationController.dispose();
+    _internalController?.dispose();
     super.dispose();
   }
 
