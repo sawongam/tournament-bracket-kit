@@ -29,6 +29,12 @@ class BracketMatch {
   final bool isCompleted;
 
   /// Free-form bag for host-app data (e.g. match date, venue).
+  ///
+  /// Not part of [operator ==] or [hashCode]: two matches with the same id,
+  /// teams, score and completion state are equal even if their metadata
+  /// differs. Its values are arbitrary host-app objects, so deep-comparing
+  /// them would be unreliable and could make equality depend on types the
+  /// package knows nothing about.
   final Map<String, Object?>? metadata;
 
   /// Both teams have been assigned.
@@ -38,6 +44,8 @@ class BracketMatch {
   bool isWinner(String teamId) =>
       isCompleted && score?.winnerId != null && score!.winnerId == teamId;
 
+  /// Compares [id], [home], [away], [score] and [isCompleted]. [metadata] is
+  /// intentionally ignored.
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||

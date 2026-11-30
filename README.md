@@ -172,7 +172,7 @@ Map your API models into these types - the package stays UI-only.
 | **rounds** | `List<BracketRound>` | required | Bracket rounds from earliest round to final |
 | **variant** *(optional)* | `BracketVariant` | `BracketVariant.linear` | `linear` for the classic left-to-right bracket, `mirrored` for a two-sided bracket with the final in the center |
 | **matchBuilder** *(optional)* | `Widget Function(BuildContext, BracketMatch)?` | `null` | Custom match card builder. Defaults to `DefaultBracketMatchCard` |
-| **onMatchTap** *(optional)* | `void Function(BracketMatch)?` | `null` | Fired when the default card is tapped. Ignored if `matchBuilder` is set |
+| **onMatchTap** *(optional)* | `void Function(BracketMatch)?` | `null` | Fired when a match card is tapped, with the default card or a custom `matchBuilder`. Tap handlers inside a custom card take priority |
 | **cardHeight** *(optional)* | `double` | `100` | Height of each match card slot |
 | **cardWidth** *(optional)* | `double` | `220` | Width of each match card / round column |
 | **itemsMarginVertical** *(optional)* | `double` | `24` | Base vertical margin between first-round cards |
@@ -184,7 +184,7 @@ Map your API models into these types - the package stays UI-only.
 | **enableScale** *(optional)* | `bool?` | `false` linear / `true` mirrored | Whether pinch-to-zoom is enabled |
 | **minScale** *(optional)* | `double` | `0.4` | Minimum zoom level when `enableScale` is true |
 | **maxScale** *(optional)* | `double` | `2.5` | Maximum zoom level when `enableScale` is true |
-| **transformationController** *(optional)* | `TransformationController?` | `null` | Unused, kept for API compatibility. Use `enablePan` to control scrolling |
+| **transformationController** *(optional)* | `TransformationController?` | `null` | Controls the zoom/pan transform, e.g. to read or set the zoom level. Applies to `mirrored`, and to `linear` when `enableScale` is true. The mirrored variant resets it to the fitted overview when the viewport or bracket size changes |
 
 
 ## BracketMatch model
@@ -196,7 +196,7 @@ Map your API models into these types - the package stays UI-only.
 | **away** *(optional)* | `BracketTeam?` | Away / team B. `null` when the slot is TBD or a bye |
 | **score** *(optional)* | `BracketScore?` | Score and winner info |
 | **isCompleted** *(optional)* | `bool` | Whether the match has finished. Defaults to `false` |
-| **metadata** *(optional)* | `Map<String, Object?>?` | Free-form bag for host-app data (e.g. match date, venue) |
+| **metadata** *(optional)* | `Map<String, Object?>?` | Free-form bag for host-app data (e.g. match date, venue). Not included in `==` / `hashCode` |
 
 
 ## BracketTeam model

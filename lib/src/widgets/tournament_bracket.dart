@@ -77,8 +77,11 @@ class TournamentBracket extends StatefulWidget {
   /// Custom match card. Defaults to [DefaultBracketMatchCard].
   final BracketMatchBuilder? matchBuilder;
 
-  /// Fired when the default card is tapped. Ignored if [matchBuilder] is set
-  /// (handle taps inside your builder instead).
+  /// Fired when a match card is tapped.
+  ///
+  /// Works with both the default card and a custom [matchBuilder]. If your
+  /// custom card handles taps itself (e.g. with its own `InkWell`), that inner
+  /// handler wins and [onMatchTap] is not called for that tap.
   final BracketMatchTapCallback? onMatchTap;
 
   /// Height of each match card slot.
@@ -122,7 +125,16 @@ class TournamentBracket extends StatefulWidget {
   /// Maximum zoom when [enableScale] is true.
   final double maxScale;
 
-  /// Unused – kept for API compatibility. Use [enablePan] to control scrolling.
+  /// Optional controller for the zoom/pan transform.
+  ///
+  /// Use it to read the current zoom level or to zoom programmatically. It
+  /// drives the [InteractiveViewer] that wraps the bracket, so for
+  /// [BracketVariant.linear] it only applies when [enableScale] is true
+  /// (horizontal scrolling there is round-by-round, not a transform).
+  ///
+  /// For [BracketVariant.mirrored] the bracket resets the controller to its
+  /// fitted overview whenever the viewport or bracket size changes. When
+  /// null, an internal controller is used.
   final TransformationController? transformationController;
 
   @override
@@ -240,13 +252,24 @@ class _TournamentBracketState extends State<TournamentBracket>
   }
 
   BracketMatchBuilder get _resolvedMatchBuilder {
-    return widget.matchBuilder ??
-        (context, match) => DefaultBracketMatchCard(
-              match: match,
-              onTap: widget.onMatchTap == null
-                  ? null
-                  : () => widget.onMatchTap!(match),
-            );
+    final builder = widget.matchBuilder;
+    final onMatchTap = widget.onMatchTap;
+
+    if (builder == null) {
+      return (context, match) => DefaultBracketMatchCard(
+            match: match,
+            onTap: onMatchTap == null ? null : () => onMatchTap(match),
+          );
+    }
+    if (onMatchTap == null) return builder;
+
+    // Wrap custom cards so onMatchTap works with them too. Tap handlers inside
+    // the card are deeper in the tree, so they still win the gesture arena.
+    return (context, match) => GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => onMatchTap(match),
+          child: builder(context, match),
+        );
   }
 
   @override
@@ -271,6 +294,7 @@ class _TournamentBracketState extends State<TournamentBracket>
         enableScale: _scaleEnabled,
         minScale: widget.minScale,
         maxScale: widget.maxScale,
+        transformationController: widget.transformationController,
       );
     }
 
@@ -345,6 +369,7 @@ class _TournamentBracketState extends State<TournamentBracket>
     // Wrap in scale support when requested.
     final scrollable = _scaleEnabled
         ? InteractiveViewer(
+            transformationController: widget.transformationController,
             constrained: false,
             scaleEnabled: true,
             panEnabled: false,
