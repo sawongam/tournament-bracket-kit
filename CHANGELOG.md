@@ -1,4 +1,4 @@
-## Unreleased
+## 1.1.0
 
 * `transformationController` is now wired up instead of being ignored. It
   drives the zoom/pan transform for the mirrored variant, and for the linear
