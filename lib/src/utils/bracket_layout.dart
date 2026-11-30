@@ -5,19 +5,17 @@ import '../models/bracket_round.dart';
 /// Vertical gap between match cards for a given round index.
 ///
 /// Spacing grows as `2^roundIndex` so later rounds stay centered between
-/// their parent matches — the same layout math used by classic bracket UIs.
+/// their parent matches — the same layout math used by classic bracket UIs:
+///
+/// `cardHeight * (2^roundIndex - 1) + itemsMarginVertical * 2^roundIndex`
 double calculateSeparatorHeight({
   required int roundIndex,
   required double itemsMarginVertical,
   required double cardHeight,
 }) {
-  var separatorHeight = 0.0;
-  for (var i = 0; i <= roundIndex; i++) {
-    final factor = math.pow(2, i).toDouble();
-    separatorHeight = (cardHeight * (factor - 1)) +
-        (itemsMarginVertical * ((factor - 1) + 1));
-  }
-  return separatorHeight;
+  if (roundIndex < 0) return 0;
+  final factor = math.pow(2, roundIndex).toDouble();
+  return cardHeight * (factor - 1) + itemsMarginVertical * factor;
 }
 
 /// Total height of a bracket given the first round's match count.
