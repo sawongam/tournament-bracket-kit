@@ -1,7 +1,7 @@
 name: tournament_bracket_kit
 description: >
   Interactive tournament brackets for flutter with customizable match cards.
-version: 1.0.2
+version: 1.1.0
 homepage: https://github.com/sawongam/tournament-bracket-kit
 repository: https://github.com/sawongam/tournament-bracket-kit
 issue_tracker: https://github.com/sawongam/tournament-bracket-kit/issues
