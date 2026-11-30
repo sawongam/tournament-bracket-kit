@@ -196,7 +196,7 @@ Map your API models into these types - the package stays UI-only.
 | **away** *(optional)* | `BracketTeam?` | Away / team B. `null` when the slot is TBD or a bye |
 | **score** *(optional)* | `BracketScore?` | Score and winner info |
 | **isCompleted** *(optional)* | `bool` | Whether the match has finished. Defaults to `false` |
-| **metadata** *(optional)* | `Map<String, Object?>?` | Free-form bag for host-app data (e.g. match date, venue) |
+| **metadata** *(optional)* | `Map<String, Object?>?` | Free-form bag for host-app data (e.g. match date, venue). Not included in `==` / `hashCode` |
 
 
 ## BracketTeam model
